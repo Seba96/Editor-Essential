@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Editor de partidas | Pokemon Essential</title>
+  <style>/* STYLES */</style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <span class="pc-sprite"><img src="data:image/png;base64,{{PC_SPRITE}}" width="144" height="40" alt=""></span>
+      </div>
+      <div><p>Pokemon Essential</p><h1>Editor de partidas</h1></div>
+    </div>
+    <div class="actions">
+      <input id="file" type="file" accept=".rxdata,.sav,.bak,.dat" hidden>
+      <button type="button" id="open" disabled>Abrir partida</button>
+      <button type="button" id="download" class="primary" disabled>Guardar Cambios</button>
+    </div>
+  </header>
+  <div class="folder-link">
+    <input id="game-folder-files" type="file" webkitdirectory multiple hidden>
+    <button type="button" id="game-folder" hidden disabled>Cambiar carpeta de Pokemon Essential</button>
+    <button type="button" id="game-folder-clear" hidden>Desvincular carpeta</button>
+    <button type="button" id="game-folder-access" hidden>Restaurar acceso</button>
+    <span id="game-folder-status" role="status"></span>
+  </div>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <main>
+    <section id="welcome" class="welcome">
+      <div class="welcome-icon" aria-hidden="true">↥</div>
+      <h2 id="welcome-title">Vinculá tu carpeta de Pokemon Essential</h2>
+      <p id="welcome-instructions">Elegí la carpeta del juego que contiene Game.exe y Graphics.</p>
+      <button type="button" id="first-open" class="primary" disabled>Vincular carpeta de Pokemon Essential</button>
+    </section>
+    <div id="workspace" class="workspace" hidden>
+      <div class="browser">
+        <section class="panel team">
+          <div class="panel-title"><h2>Equipo</h2><span id="team-count"></span></div>
+          <div id="team-grid" class="slots team-grid" aria-label="Equipo"></div>
+        </section>
+        <section class="panel storage">
+          <div class="panel-title"><h2>Cajas del PC</h2><span id="box-count"></span></div>
+          <div class="box-nav">
+            <button type="button" id="prev-box" aria-label="Caja anterior">‹</button>
+            <select id="boxes" aria-label="Elegir caja"></select>
+            <button type="button" id="next-box" aria-label="Caja siguiente">›</button>
+          </div>
+          <div id="box-grid" class="slots box-grid" aria-label="Ranuras de la caja"></div>
+        </section>
+      </div>
+      <section class="panel detail">
+        <div id="placeholder" class="placeholder">
+          <div class="welcome-icon" aria-hidden="true">＋</div>
+          <h2>Elegí una ranura</h2>
+          <p>Seleccioná un Pokémon para editarlo o una ranura vacía para añadir uno.</p>
+        </div>
+        <form id="editor" hidden>
+          <fieldset id="random-egg" class="random-egg" hidden>
+            <legend>Crear huevo</legend>
+            <div class="egg-filters">
+              <select id="egg-stage" aria-label="Fases evolutivas para el huevo aleatorio">
+                <option value="any" selected>Sin filtros</option>
+                <option value="initial">Solo fases iniciales</option>
+                <option value="middle">Solo fases intermedias</option>
+                <option value="final">Solo fases finales</option>
+                <option value="without-initial">Sin fases iniciales</option>
+                <option value="without-final">Sin fases finales</option>
+                <option value="without-middle">Sin fases intermedias</option>
+              </select>
+              <div class="egg-categories" role="group" aria-label="Incluir Pokémon especiales">
+                <label><input type="checkbox" name="egg-category" value="legendary"> Legendarios</label>
+                <label><input type="checkbox" name="egg-category" value="mythical"> Míticos</label>
+                <label><input type="checkbox" name="egg-category" value="ultrabeast"> Ultraentes</label>
+                <label><input type="checkbox" name="egg-category" value="paradox"> Paradox</label>
+              </div>
+            </div>
+            <div class="egg-roll-actions">
+              <button type="button" id="poke-random" title="Crea un huevo con un pokemon al azar, segun los filtros sin ver el resultado">Poke random</button>
+              <button type="button" id="full-random" class="primary" title="Crea un huevo con un pokemon que tenga habilidades completamente al azar (incluso ya randomizadas) sin verlo">Full random</button>
+            </div>
+            <p id="random-egg-error" class="form-error" role="alert" hidden></p>
+          </fieldset>
+          <div class="detail-head">
+            <div><p id="location" class="location"></p><h2 id="detail-title"></h2></div>
+            <div id="preview" class="preview" aria-hidden="true"></div>
+          </div>
+          <div class="form-grid">
+            <div class="wide random-field">
+              <label for="species">Especie y forma</label>
+              <div class="random-input"><input id="species" list="species-list" required autocomplete="off" placeholder="Buscá una especie"></div>
+            </div>
+            <label>Apodo<input id="nickname" maxlength="12" placeholder="Nombre de la especie"></label>
+            <label>Nivel<input id="level" type="number" required min="1" max="100" value="1"></label>
+            <div class="wide random-field">
+              <label for="nature">Naturaleza</label>
+              <div class="random-input"><select id="nature" required></select></div>
+            </div>
+            <label class="wide">Objeto equipado<input id="item" list="item-list" autocomplete="off" placeholder="Sin objeto"></label>
+            <div class="egg wide">
+              <label class="egg-toggle"><input id="egg" type="checkbox"><span>Guardar como huevo</span></label>
+              <label id="egg-steps-field" hidden>Pasos restantes para eclosionar
+                <input id="egg-steps" type="number" min="1" step="1" required disabled>
+              </label>
+              <small id="egg-help" hidden>Al eclosionar, Pokemon Essential te permite elegir el apodo.</small>
+            </div>
+          </div>
+          <fieldset>
+            <legend>Habilidades</legend>
+            <div id="abilities" class="random-list"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Movimientos</legend>
+            <div id="moves" class="random-list"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Estadísticas</legend>
+            <table>
+              <thead><tr><th scope="col">Estadística</th><th scope="col">IV</th><th scope="col">EV</th></tr></thead>
+              <tbody id="stats"></tbody>
+              <tfoot><tr><th scope="row" colspan="2">EV totales</th><td id="ev-total">0 / 510</td></tr></tfoot>
+            </table>
+          </fieldset>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="button" id="delete-mon" class="danger" hidden>Borrar Pokémon</button>
+            <button type="button" id="reset">Revertir formulario</button>
+            <button type="submit" class="primary" id="apply">Aplicar cambios</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <datalist id="species-list"></datalist>
+    <datalist id="item-list"></datalist>
+    <datalist id="ability-list"></datalist>
+    <datalist id="move-list"></datalist>
+  </main>
+  <script>/* SCRIPT */</script>
+</body>
+</html>
